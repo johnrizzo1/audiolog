@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Speech Recognition Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        button {
+            font-size: 18px;
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+        }
+        #status {
+            margin: 20px 0;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+        #transcript {
+            margin: 20px 0;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-height: 100px;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <h1>Web Speech API Test</h1>
+    
+    <div id="status">Status: Ready</div>
+    
+    <button id="startBtn">Start Recognition</button>
+    <button id="stopBtn" disabled>Stop Recognition</button>
+    
+    <h2>Transcript:</h2>
+    <div id="transcript"></div>
+    
+    <h2>Debug Log:</h2>
+    <div id="log"></div>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const status = document.getElementById('status');
+        const transcript = document.getElementById('transcript');
+        const logDiv = document.getElementById('log');
+        
+        let recognition = null;
+        
+        function log(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : '';
+            logDiv.innerHTML += `<div class="${className}">[${time}] ${message}</div>`;
+            console.log(`[${type}] ${message}`);
+        }
+        
+        // Check for support
+        if ('webkitSpeechRecognition' in window) {
+            log('webkitSpeechRecognition is supported', 'success');
+            recognition = new webkitSpeechRecognition();
+        } else if ('SpeechRecognition' in window) {
+            log('SpeechRecognition is supported', 'success');
+            recognition = new SpeechRecognition();
+        } else {
+            log('Speech recognition not supported', 'error');
+            status.textContent = 'Speech recognition not supported in this browser';
+            status.className = 'error';
+            startBtn.disabled = true;
+        }
+        
+        if (recognition) {
+            // Configure recognition
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+            
+            recognition.onstart = () => {
+                log('Recognition started', 'success');
+                status.textContent = 'Listening... Speak now!';
+                status.className = 'success';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+            };
+            
+            recognition.onspeechstart = () => {
+                log('Speech detected');
+            };
+            
+            recognition.onsoundstart = () => {
+                log('Sound detected');
+            };
+            
+            recognition.onresult = (event) => {
+                log(`Result received: ${event.results.length} results`);
+                
+                let finalTranscript = '';
+                let interimTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const result = event.results[i];
+                    if (result.isFinal) {
+                        finalTranscript += result[0].transcript + ' ';
+                        log(`Final: "${result[0].transcript}" (confidence: ${result[0].confidence || 'N/A'})`);
+                    } else {
+                        interimTranscript += result[0].transcript;
+                    }
+                }
+                
+                transcript.innerHTML = '<strong>Final:</strong> ' + finalTranscript + 
+                                     '<br><strong>Interim:</strong> ' + interimTranscript;
+            };
+            
+            recognition.onerror = (event) => {
+                log(`Error: ${event.error}`, 'error');
+                status.textContent = `Error: ${event.error}`;
+                status.className = 'error';
+                
+                if (event.error === 'network') {
+                    log('Network error - Web Speech API requires internet connection', 'error');
+                }
+            };
+            
+            recognition.onend = () => {
+                log('Recognition ended');
+                status.textContent = 'Recognition stopped';
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            };
+            
+            recognition.onnomatch = () => {
+                log('No match found');
+            };
+        }
+        
+        startBtn.addEventListener('click', () => {
+            if (recognition) {
+                transcript.innerHTML = '';
+                log('Starting recognition...');
+                
+                // Request microphone permission first
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(stream => {
+                        log('Microphone access granted', 'success');
+                        stream.getTracks().forEach(track => track.stop());
+                        
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            log(`Start error: ${e.message}`, 'error');
+                        }
+                    })
+                    .catch(err => {
+                        log(`Microphone error: ${err.message}`, 'error');
+                    });
+            }
+        });
+        
+        stopBtn.addEventListener('click', () => {
+            if (recognition) {
+                recognition.stop();
+                log('Stopping recognition...');
+            }
+        });
+        
+        // Initial checks
+        log(`User Agent: ${navigator.userAgent}`);
+        log(`Language: ${navigator.language}`);
+        log(`Online: ${navigator.onLine ? 'Yes' : 'No'}`);
+    </script>
+</body>
+</html>

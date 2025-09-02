@@ -1,0 +1,42 @@
+{
+  "name": "audiolog",
+  "version": "1.0.0",
+  "description": "Voice-dictated journal application with semantic search",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "devenv shell -- electron .",
+    "dev": "devenv shell -- electron . --dev",
+    "build": "devenv shell -- electron-builder",
+    "dist": "devenv shell -- electron-builder --publish=never",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["journal", "voice", "speech-to-text", "electron", "diary"],
+  "author": "AudioLog Team",
+  "license": "MIT",
+  "build": {
+    "appId": "com.audiolog.app",
+    "productName": "AudioLog",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "node_modules/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+  }
+}

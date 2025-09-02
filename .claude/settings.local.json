@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev:*)",
+      "Bash(open /Users/jrizzo/Projects/audiolog/src/speech-test.html)",
+      "Bash(npm install)",
+      "Bash(npm view:*)",
+      "Bash(devenv shell:*)",
+      "Bash(grep:*)",
+      "Bash(npm start)",
+      "Bash(node:*)",
+      "Bash(open test-audio-playback.html)"
+    ],
+    "deny": []
+  }
+}

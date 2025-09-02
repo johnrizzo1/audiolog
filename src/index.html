@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+  <title>AudioLog - Voice Journal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <h1 class="app-title">
+          <span class="app-icon">🎙️</span>
+          AudioLog
+        </h1>
+        <div class="header-controls">
+          <button id="search-btn" class="header-btn" title="Search entries">
+            <span class="icon">🔍</span>
+          </button>
+          <button id="settings-btn" class="header-btn" title="Settings">
+            <span class="icon">⚙️</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <h3>Recent Entries</h3>
+          <div id="recent-entries" class="entry-list">
+            <div class="entry-item placeholder">
+              <div class="entry-date">No entries yet</div>
+              <div class="entry-preview">Start recording your first journal entry!</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3>Quick Actions</h3>
+          <div class="quick-actions">
+            <button id="new-entry-btn" class="action-btn primary">
+              <span class="icon">✨</span>
+              New Entry
+            </button>
+            <button id="browse-entries-btn" class="action-btn">
+              <span class="icon">📚</span>
+              Browse All
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Recording Area -->
+      <section class="recording-area">
+        <div class="recording-container">
+          <!-- Recording Status -->
+          <div id="recording-status" class="status-display idle">
+            <div class="status-icon">
+              <span id="status-emoji">🎤</span>
+            </div>
+            <h2 id="status-text">Ready to Record</h2>
+            <p id="status-subtitle">Click the record button or press Space to start</p>
+          </div>
+
+          <!-- Recording Controls -->
+          <div class="recording-controls">
+            <button id="record-btn" class="record-button">
+              <span class="record-icon">🔴</span>
+              <span class="record-text">Start Recording</span>
+            </button>
+            
+            <div id="secondary-controls" class="secondary-controls hidden">
+              <button id="pause-btn" class="control-btn">
+                <span class="icon">⏸️</span>
+                Pause
+              </button>
+              <button id="stop-btn" class="control-btn">
+                <span class="icon">⏹️</span>
+                Stop
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Transcription -->
+          <div id="transcription-container" class="transcription-container hidden">
+            <h3>Live Transcription</h3>
+            <div id="transcription-text" class="transcription-text">
+              <!-- Transcribed text will appear here -->
+            </div>
+            <div id="transcription-stats" class="transcription-stats">
+              <span id="word-count">0 words</span>
+              <span id="recording-time">00:00</span>
+              <span id="confidence-indicator" class="confidence high">●</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice Commands Help -->
+        <div id="voice-commands" class="voice-commands-help hidden">
+          <h4>Voice Commands</h4>
+          <ul>
+            <li><strong>"pause recording"</strong> - Temporarily pause</li>
+            <li><strong>"resume recording"</strong> - Continue recording</li>
+            <li><strong>"end entry"</strong> - Finish and save entry</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Search Modal (hidden by default) -->
+    <div id="search-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Search Entries</h3>
+          <button id="close-search" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <input type="text" id="search-input" placeholder="Search your journal entries..." />
+          <div id="search-results" class="search-results">
+            <!-- Search results will appear here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <footer class="status-bar">
+    <div class="status-left">
+      <span id="app-version">AudioLog v1.0.0</span>
+      <span id="recognition-mode" class="recognition-mode">Online Mode</span>
+    </div>
+    <div class="status-right">
+      <span id="connection-status" class="status-indicator ready">●</span>
+      <span id="storage-info">Ready</span>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="logger.js"></script>
+  <script src="speech-recognition.js"></script>
+  <script src="local-speech-recognition.js"></script>
+  <script src="audio-recorder.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
